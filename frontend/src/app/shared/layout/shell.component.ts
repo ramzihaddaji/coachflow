@@ -15,6 +15,7 @@ import { AuthService } from '../../core/auth/auth.service';
         <nav class="nav-links" aria-label="Navigation principale">
           <a mat-button routerLink="/members" routerLinkActive="active-link">Adhérents</a>
           <a mat-button routerLink="/categories" routerLinkActive="active-link">Catégories</a>
+          <a mat-button routerLink="/exercises" routerLinkActive="active-link">Exercices</a>
         </nav>
         <span class="spacer"></span>
         @if (auth.coach(); as coach) {
