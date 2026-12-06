@@ -1,22 +1,23 @@
 import { Component, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, MatToolbarModule, MatButtonModule],
   template: `
     <div class="shell">
-      <header class="topbar">
+      <mat-toolbar color="primary" class="topbar">
         <span class="brand">CoachFlow</span>
-        <div class="user-actions">
-          @if (auth.coach(); as coach) {
-            <span class="email">{{ coach.email }}</span>
-          }
-          <button type="button" class="logout-btn" (click)="logout()">Se déconnecter</button>
-        </div>
-      </header>
+        <span class="spacer"></span>
+        @if (auth.coach(); as coach) {
+          <span class="email">{{ coach.email }}</span>
+        }
+        <button mat-stroked-button type="button" (click)="logout()">Se déconnecter</button>
+      </mat-toolbar>
       <main class="content">
         <router-outlet />
       </main>
@@ -32,30 +33,17 @@ import { AuthService } from '../../core/auth/auth.service';
     .topbar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0.75rem 1.5rem;
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
+      gap: 1rem;
     }
     .brand {
       font-weight: 700;
-      font-size: 1.15rem;
     }
-    .user-actions {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
+    .spacer {
+      flex: 1;
     }
     .email {
-      color: #475569;
       font-size: 0.9rem;
-    }
-    .logout-btn {
-      padding: 0.45rem 0.85rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #ffffff;
-      cursor: pointer;
+      opacity: 0.9;
     }
     .content {
       flex: 1;

@@ -1,6 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiError } from '../../core/http/api.interceptor';
@@ -8,50 +13,72 @@ import { ApiError } from '../../core/http/api.interceptor';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+  ],
   template: `
     <main class="login-page">
-      <section class="login-card" aria-labelledby="login-title">
-        <h1 id="login-title">CoachFlow</h1>
-        <p class="subtitle">Connexion à l'espace coach</p>
+      <mat-card class="login-card" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>CoachFlow</mat-card-title>
+          <mat-card-subtitle>Connexion à l'espace coach</mat-card-subtitle>
+        </mat-card-header>
 
-        @if (errorMessage()) {
-          <div class="alert-error" role="alert">{{ errorMessage() }}</div>
-        }
+        <mat-card-content>
+          @if (errorMessage()) {
+            <div class="alert-error" role="alert">{{ errorMessage() }}</div>
+          }
 
-        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-          <div class="field">
-            <label for="email">Adresse e-mail</label>
-            <input
-              id="email"
-              type="email"
-              formControlName="email"
-              autocomplete="email"
-              placeholder="coach@exemple.fr"
-            />
-            @if (fieldError('email')) {
-              <p class="field-error">{{ fieldError('email') }}</p>
-            }
-          </div>
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="login-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Adresse e-mail</mat-label>
+              <input
+                matInput
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                placeholder="coach@exemple.fr"
+              />
+              @if (fieldError('email')) {
+                <mat-error>{{ fieldError('email') }}</mat-error>
+              }
+            </mat-form-field>
 
-          <div class="field">
-            <label for="password">Mot de passe</label>
-            <input
-              id="password"
-              type="password"
-              formControlName="password"
-              autocomplete="current-password"
-            />
-            @if (fieldError('password')) {
-              <p class="field-error">{{ fieldError('password') }}</p>
-            }
-          </div>
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Mot de passe</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="password"
+                autocomplete="current-password"
+              />
+              @if (fieldError('password')) {
+                <mat-error>{{ fieldError('password') }}</mat-error>
+              }
+            </mat-form-field>
 
-          <button type="submit" [disabled]="loading()">
-            {{ loading() ? 'Connexion…' : 'Se connecter' }}
-          </button>
-        </form>
-      </section>
+            <button
+              mat-flat-button
+              color="primary"
+              type="submit"
+              class="full-width submit-btn"
+              [disabled]="loading()"
+            >
+              @if (loading()) {
+                <mat-spinner diameter="20"></mat-spinner>
+              } @else {
+                Se connecter
+              }
+            </button>
+          </form>
+        </mat-card-content>
+      </mat-card>
     </main>
   `,
   styles: `
@@ -65,19 +92,19 @@ import { ApiError } from '../../core/http/api.interceptor';
     .login-card {
       width: 100%;
       max-width: 400px;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      padding: 1rem;
     }
-    h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.5rem;
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
     }
-    .subtitle {
-      margin: 0 0 1.5rem;
-      color: #5f6b7a;
-      font-size: 0.95rem;
+    .full-width {
+      width: 100%;
+    }
+    .submit-btn {
+      height: 44px;
     }
     .alert-error {
       background: #fdecea;
@@ -85,44 +112,8 @@ import { ApiError } from '../../core/http/api.interceptor';
       border: 1px solid #f5c2c0;
       border-radius: 8px;
       padding: 0.75rem 1rem;
-      margin-bottom: 1rem;
+      margin-top: 1rem;
       font-size: 0.9rem;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      margin-bottom: 1rem;
-    }
-    label {
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    input {
-      padding: 0.65rem 0.75rem;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 1rem;
-    }
-    .field-error {
-      margin: 0;
-      color: #b71c1c;
-      font-size: 0.85rem;
-    }
-    button {
-      width: 100%;
-      padding: 0.75rem;
-      border: none;
-      border-radius: 8px;
-      background: #2563eb;
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
     }
   `,
 })
