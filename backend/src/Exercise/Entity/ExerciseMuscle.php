@@ -36,6 +36,8 @@ class ExerciseMuscle
         $this->isPrimary = $isPrimary;
     }
 
+    public function getId(): Uuid { return $this->id; }
+    public function getExercise(): Exercise { return $this->exercise; }
     public function getMuscle(): Muscle { return $this->muscle; }
     public function isPrimary(): bool { return $this->isPrimary; }
 }

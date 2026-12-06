@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    name: Backend (Symfony 7.4)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: coachflow_test
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_pgsql, intl, mbstring, ctype, iconv
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Composer audit
+        run: composer audit
+
+      - name: PHP-CS-Fixer (dry-run)
+        run: php vendor/bin/php-cs-fixer fix --dry-run --diff
+
+      - name: PHPStan (level 6)
+        run: php vendor/bin/phpstan analyse src tests --level=6
+
+      - name: Run database migrations (test)
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://app:app@127.0.0.1:5432/coachflow_test?serverVersion=16&charset=utf8
+        run: php bin/console doctrine:migrations:migrate --no-interaction --env=test
+
+      - name: Run PHPUnit
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://app:app@127.0.0.1:5432/coachflow_test?serverVersion=16&charset=utf8
+        run: php bin/phpunit
+
+  frontend:
+    name: Frontend (Angular)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+      - name: Lint (Prettier check)
+        run: npx prettier --check "src/**/*.{ts,html,scss}"
+
+      - name: Unit tests
+        run: npm test -- --watch=false
+
+      - name: Build
+        run: npm run build
