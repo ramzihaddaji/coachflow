@@ -36,6 +36,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/members/member-form.component').then((m) => m.MemberFormComponent),
       },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./features/categories/category-list.component').then(
+            (m) => m.CategoryListComponent,
+          ),
+      },
     ],
   },
   {
