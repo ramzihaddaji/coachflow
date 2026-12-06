@@ -16,6 +16,26 @@ export const routes: Routes = [
         path: '',
         loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
       },
+      {
+        path: 'members',
+        loadComponent: () =>
+          import('./features/members/member-list.component').then((m) => m.MemberListComponent),
+      },
+      {
+        path: 'members/new',
+        loadComponent: () =>
+          import('./features/members/member-form.component').then((m) => m.MemberFormComponent),
+      },
+      {
+        path: 'members/:id',
+        loadComponent: () =>
+          import('./features/members/member-detail.component').then((m) => m.MemberDetailComponent),
+      },
+      {
+        path: 'members/:id/edit',
+        loadComponent: () =>
+          import('./features/members/member-form.component').then((m) => m.MemberFormComponent),
+      },
     ],
   },
   {
